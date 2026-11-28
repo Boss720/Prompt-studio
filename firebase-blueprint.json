@@ -1,0 +1,214 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile isolated to the authenticated owner.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name from Google OAuth.",
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified email address (private PII, owner-only).",
+          "maxLength": 254
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "Avatar URL from Google OAuth or empty string.",
+          "maxLength": 1024
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "photoURL",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PromptFolder": {
+      "title": "PromptFolder",
+      "description": "User-private vault folder for organizing saved prompts.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Folder identifier matching the document ID.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Authenticated owner UID.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Folder display name.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "name",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserPrompt": {
+      "title": "UserPrompt",
+      "description": "Private AI prompt document owned exclusively by a single user.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Prompt identifier matching the document ID.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Authenticated owner UID.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Prompt title.",
+          "maxLength": 200
+        },
+        "description": {
+          "type": "string",
+          "description": "Short prompt summary.",
+          "maxLength": 1000
+        },
+        "category": {
+          "type": "string",
+          "description": "Prompt discipline category.",
+          "maxLength": 60
+        },
+        "type": {
+          "type": "string",
+          "enum": ["prompt", "template", "system"],
+          "description": "Prompt classification."
+        },
+        "folderId": {
+          "type": "string",
+          "description": "Associated folder ID or empty string when unfiled.",
+          "maxLength": 128
+        },
+        "tags": {
+          "type": "array",
+          "description": "Bounded list of up to 20 tags."
+        },
+        "isFavorite": {
+          "type": "boolean",
+          "description": "Whether the prompt is pinned in the sidebar."
+        },
+        "isSplitMode": {
+          "type": "boolean",
+          "description": "Whether System + User split editor mode is enabled."
+        },
+        "systemPrompt": {
+          "type": "string",
+          "description": "System instruction content.",
+          "maxLength": 50000
+        },
+        "userPrompt": {
+          "type": "string",
+          "description": "User prompt or template content.",
+          "maxLength": 50000
+        },
+        "variableDefaults": {
+          "type": "object",
+          "description": "Default example values keyed by variable name (max 50 keys)."
+        },
+        "variableMeta": {
+          "type": "object",
+          "description": "Variable UI labels and placeholders keyed by variable name (max 50 keys)."
+        },
+        "versions": {
+          "type": "array",
+          "description": "Bounded list of up to 50 saved version snapshots."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "title",
+        "description",
+        "category",
+        "type",
+        "folderId",
+        "tags",
+        "isFavorite",
+        "isSplitMode",
+        "systemPrompt",
+        "userPrompt",
+        "variableDefaults",
+        "variableMeta",
+        "versions",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private owner-only user profile document storing verified Google OAuth identity metadata."
+    },
+    "/users/{userId}/folders/{folderId}": {
+      "schema": { "$ref": "#/entities/PromptFolder" },
+      "description": "Private vault folders scoped strictly to the owning user."
+    },
+    "/users/{userId}/prompts/{promptId}": {
+      "schema": { "$ref": "#/entities/UserPrompt" },
+      "description": "Private prompts and version histories scoped strictly to the owning user."
+    }
+  }
+}

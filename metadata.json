@@ -1,0 +1,6 @@
+{
+  "name": "Prompt Studio",
+  "description": "Developer IDE for crafting, templating, organizing, refining, and split-testing AI prompts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
