@@ -26,6 +26,48 @@ interface FirebaseContextValue {
 
 const FirebaseContext = createContext<FirebaseContextValue | null>(null);
 
+export function formatFirebaseAuthError(err: unknown): { title: string; description: string } {
+  const code =
+    typeof err === 'object' && err !== null && 'code' in err
+      ? String((err as { code?: string }).code)
+      : '';
+
+  if (code === 'auth/unauthorized-domain') {
+    const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
+    return {
+      title: 'Domain not authorized',
+      description: `Add "${host}" to Authorized Domains in Firebase Authentication settings, or connect a new Firebase project.`,
+    };
+  }
+
+  if (code === 'auth/popup-blocked') {
+    return {
+      title: 'Sign-in popup blocked',
+      description: 'Please allow popups for this site in your browser and try again.',
+    };
+  }
+
+  if (code === 'auth/operation-not-allowed') {
+    return {
+      title: 'Google sign-in not enabled',
+      description: 'Enable the Google provider in your Firebase Authentication console.',
+    };
+  }
+
+  if (code === 'auth/network-request-failed') {
+    return {
+      title: 'Connection problem',
+      description: 'Check your internet connection and try signing in again.',
+    };
+  }
+
+  const raw = err instanceof Error ? err.message : '';
+  return {
+    title: 'Google sign-in failed',
+    description: raw || 'Please try signing in again.',
+  };
+}
+
 export function FirebaseProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
@@ -57,9 +99,8 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
       ) {
         return null;
       }
-      const message =
-        err instanceof Error ? err.message : 'Unable to complete Google sign-in.';
-      setAuthError(message);
+      const formatted = formatFirebaseAuthError(err);
+      setAuthError(formatted.description);
       throw err;
     } finally {
       setAuthBusy(false);

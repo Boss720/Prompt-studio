@@ -22,6 +22,23 @@ export function extractVariables(text: string): string[] {
 }
 
 /**
+ * Converts a placeholder key like "target_audience" or "productName" into
+ * a friendly label like "Target Audience" or "Product Name".
+ */
+export function formatVariableLabel(name: string): string {
+  const spaced = name
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .replace(/[._-]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!spaced) return name;
+  return spaced
+    .split(' ')
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+}
+
+/**
  * Extracts variables across both system and user prompts when in split mode.
  */
 export function extractPromptVariables(
@@ -144,7 +161,7 @@ export function formatPromptForCopy(
   }
   return JSON.stringify(
     {
-      model: 'gemini-4-hydrogen',
+      model: 'kado',
       messages,
     },
     null,

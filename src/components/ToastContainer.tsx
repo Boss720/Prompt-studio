@@ -18,7 +18,7 @@ export function ToastContainer({ toasts, onDismiss }: ToastContainerProps) {
         <div
           key={toast.id}
           role="status"
-          className="pointer-events-auto flex items-start gap-2.5 rounded-xl border border-zinc-200/90 dark:border-white/[0.1] bg-white/95 dark:bg-[#14141C]/95 backdrop-blur-md px-4 py-3 shadow-xl shadow-black/15 dark:shadow-black/55 animate-toast-in surface-specular"
+          className="pointer-events-auto flex items-start gap-2.5 rounded-xl border border-zinc-200 dark:border-white/[0.12] bg-white dark:bg-[#16171F] px-4 py-3 shadow-lg animate-toast-in"
         >
           {toast.type === 'success' && (
             <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />

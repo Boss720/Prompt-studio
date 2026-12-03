@@ -103,40 +103,75 @@ export interface FolderItem {
   createdAt: string;
 }
 
-export type ActiveView = 'studio' | 'library' | 'vault' | 'playground';
-export type InspectorTab = 'improve' | 'variables' | 'critique' | 'history';
+export type ActiveView = 'library' | 'enhance' | 'templates';
 
-export type AIProviderType = 'default_gemini' | 'gemini' | 'openai' | 'anthropic' | 'custom_openai';
+export type UiMode = 'simple' | 'advanced';
 
-export interface AIConfig {
-  provider: AIProviderType;
-  apiKey: string;
-  model: string;
-  baseUrl: string;
+export type LibraryViewMode = 'grid' | 'list';
+export type LibrarySortBy = 'recent' | 'alphabetical' | 'most_used';
+
+export type KadoModelPreset = 'kado' | 'kado-overflow' | 'custom';
+
+export interface KadoConfig {
+  modelPreset: KadoModelPreset;
+  customModel: string;
   temperature: number;
   maxTokens: number;
+  autoOverflowFallback: boolean;
 }
 
-export type ImprovementAction =
-  | 'enhance'
-  | 'system_prompt'
-  | 'shorten'
-  | 'make_specific'
-  | 'few_shot'
+export type EnhancementPresetId =
+  | 'clarity_structure'
+  | 'role_expert'
+  | 'concise'
   | 'chain_of_thought'
-  | 'structure_xml'
-  | 'structure_markdown'
-  | 'adjust_tone'
-  | 'custom'
-  | 'auto_fix';
+  | 'custom';
 
-export type TonePreset =
-  | 'Technical'
-  | 'Executive'
-  | 'Concise'
-  | 'Socratic'
-  | 'Creative'
-  | 'Strict';
+export interface EnhancementPreset {
+  id: EnhancementPresetId;
+  label: string;
+  simpleLabel: string;
+  shortDescription: string;
+  simpleDescription: string;
+}
+
+export const ENHANCEMENT_PRESETS: EnhancementPreset[] = [
+  {
+    id: 'clarity_structure',
+    label: 'Clarity & Structure',
+    simpleLabel: 'Make it clearer',
+    shortDescription: 'Eliminate ambiguity with crisp sections, rules, and output format.',
+    simpleDescription: 'Organize your request so AI gives a cleaner, more accurate answer.',
+  },
+  {
+    id: 'role_expert',
+    label: 'Role-Based Expert',
+    simpleLabel: 'More professional',
+    shortDescription: 'Anchor the prompt in a senior domain persona and decision rubric.',
+    simpleDescription: 'Give the AI an expert perspective and polished, professional tone.',
+  },
+  {
+    id: 'concise',
+    label: 'Concise',
+    simpleLabel: 'Shorter',
+    shortDescription: 'Compress token overhead by 30–50% while preserving every constraint.',
+    simpleDescription: 'Trim extra words while keeping everything important.',
+  },
+  {
+    id: 'chain_of_thought',
+    label: 'Chain-of-Thought',
+    simpleLabel: 'More detailed',
+    shortDescription: 'Add explicit step-by-step reasoning and verification checkpoints.',
+    simpleDescription: 'Ask the AI to think step by step and cover important details.',
+  },
+  {
+    id: 'custom',
+    label: 'Custom Instruction',
+    simpleLabel: 'Custom request',
+    shortDescription: 'Direct Kado with your own tailored refinement instructions.',
+    simpleDescription: 'Tell us in your own words how you want to adjust this prompt.',
+  },
+];
 
 export interface LinterIssue {
   id: string;
@@ -144,45 +179,6 @@ export interface LinterIssue {
   title: string;
   detail: string;
   category: 'variables' | 'clarity' | 'constraints' | 'format' | 'length' | 'structure';
-}
-
-export interface CritiqueScorecard {
-  overallScore: number;
-  dimensions: {
-    clarity: number;
-    specificity: number;
-    context: number;
-    constraints: number;
-    outputFormat: number;
-  };
-  summary: string;
-  strengths: string[];
-  recommendations: string[];
-  latencyMs?: number;
-  model?: string;
-}
-
-export interface PendingImprovement {
-  action: ImprovementAction;
-  actionLabel: string;
-  originalSystem: string;
-  originalUser: string;
-  improvedSystem: string;
-  improvedUser: string;
-  isSplitMode: boolean;
-  targetField: 'user' | 'system' | 'both';
-  latencyMs?: number;
-  model?: string;
-}
-
-export interface PlaygroundOutput {
-  text: string;
-  latencyMs: number;
-  estimatedOutputTokens: number;
-  provider: string;
-  model: string;
-  error?: string;
-  isStreaming?: boolean;
 }
 
 export interface ToastMessage {
